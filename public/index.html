@@ -31,7 +31,7 @@ input{width:100%;min-height:48px;border:3px solid var(--ink);padding:6px 12px;ba
 .dress{display:grid;grid-template-columns:130px 1fr;gap:10px;align-items:center}
 #hud{position:fixed;inset:0;touch-action:none}
 #bar,#toast{pointer-events:none}
-#bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:start;gap:8px;padding:max(10px,env(safe-area-inset-top)) 118px 0 12px}
+#bar{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:start;gap:8px;padding:max(10px,env(safe-area-inset-top)) 72px 0 12px}
 .chip{background:var(--ink);color:#fff;padding:5px 11px;font-size:17px}.chip b{font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
 #toast{position:absolute;left:50%;top:92px;top:calc(env(safe-area-inset-top,0px) + 84px);transform:translateX(-50%);background:var(--sun);border:3px solid var(--ink);padding:7px 14px;font-weight:700;font-size:19px;text-align:center;width:max-content;max-width:90vw}
 #toast.bad{background:var(--red);color:#fff}
@@ -69,7 +69,8 @@ li{display:grid;grid-template-columns:34px 1fr auto;padding:5px 9px;background:#
 #tau{width:min(400px,calc(100vw - 24px))}
 #rb{min-height:44px;padding:4px}#end ol{height:21vh}
 /* messages : un petit bandeau juste sous le compteur */
-#toast{top:calc(env(safe-area-inset-top,0px) + 56px);font-size:14px;line-height:1.15;font-weight:500;padding:3px 9px;border-width:2px;max-width:calc(100vw - 24px)}
+#toast{top:calc(env(safe-area-inset-top,0px) + 56px);font-size:14px;line-height:1.15;font-weight:500;padding:3px 9px;border-width:2px;left:0;right:0;width:auto;max-width:none;transform:none;border-left:0;border-right:0}
+#mute{padding:4px 8px;display:grid;place-items:center;width:52px}#mute svg{display:block}#mute .off,#mute.muet .on{display:none}#mute.muet .off{display:block}
 </style>
 </head><body><canvas id="cv"></canvas>
 <section class="scr" id="title">
@@ -109,7 +110,7 @@ li{display:grid;grid-template-columns:34px 1fr auto;padding:5px 9px;background:#
  <div id="act"><div id="emo" hidden></div><button id="ban" hidden>Banane</button><div id="tau" hidden><p id="tt"></p><div id="tw"></div><div id="tk" class="three"></div></div><button id="eb">Chambrer</button><button id="zoom">Zoom</button></div></section>
 <section class="scr" id="card" hidden><div class="box"><h2 id="ct"></h2><p id="cd"></p><div id="n3" hidden></div><div id="lot" hidden></div><ol id="cl" hidden></ol><button class="go" id="ok" hidden>J’ai compris</button></div></section>
 <section class="scr" id="end" hidden><div class="box"><h2 id="et"></h2><p id="rec"></p><div class="two"><button id="o0">Classement</button><button id="o1">Trophées</button></div><ol id="el"></ol><ol id="tr" hidden></ol><button id="rb">Revoir la boutique de bonbons</button><div class="two"><button class="go" id="again">Rejouer</button><button id="q2">Quitter</button></div></div></section>
-<button id="mute" aria-label="Couper ou remettre le son">Son : oui</button>
+<button id="mute" aria-label="Couper le son"><svg viewBox="0 0 16 14" width="30" height="26" shape-rendering="crispEdges" aria-hidden="true"><path fill="#23154a" d="M1 5h3v4H1zM4 4h1v6H4zM5 3h1v8H5zM6 2h1v10H6zM7 1h1v12H7z"/><path class="on" fill="#23154a" d="M9 5h1v4H9zM11 3h1v1h-1zM12 4h1v6h-1zM11 10h1v1h-1zM13 1h1v1h-1zM14 2h1v10h-1zM13 12h1v1h-1z"/><path class="off" fill="#f0163a" d="M1 0h2v1H1zM2 1h2v1H2zM3 2h2v1H3zM4 3h2v1H4zM5 4h2v1H5zM6 5h2v1H6zM7 6h2v1H7zM8 7h2v1H8zM9 8h2v1H9zM10 9h2v1h-2zM11 10h2v1h-2zM12 11h2v1h-2zM13 12h2v1h-2z"/></svg></button>
 <script>addEventListener('error',e=>{const m=document.getElementById('msg');if(m&&e.message){m.hidden=false;m.textContent='Souci : '+e.message+' (ligne '+e.lineno+')'}})</script>
 <script>window.EN_LIGNE=1</script><script>const SK=['#ffe0c4','#f5c398','#dd9f6c','#b5743f','#80492a','#553020'];
 const TS=[['#f0163a','n'],['#2f7bf0','s'],['#ffc928','e'],['#24a35a','n'],['#ff7ab8','h'],['#8b4be0','s'],['#f4f4f8','r'],['#2b2b3c','e'],['#ff8a24','c'],['#1fb5b0','h']];
@@ -652,7 +653,7 @@ $('durs').onclick=e=>{if(e.target.dataset.d){dur=+e.target.dataset.d;lobbyUI()}}
 $('start').onclick=begin;$('again').onclick=()=>{phase('lobby',0)};$('q1').onclick=$('q2').onclick=()=>home();
 $('rnd').onclick=()=>{me.k=rl(me.k[5]);keep();dressUI()};$('nm').oninput=()=>{me.n=$('nm').value.trim().slice(0,12)};$('rdy').onclick=ready;
 $('ban').onclick=()=>banana(me);$('eb').onclick=()=>{$('emo').hidden=!$('emo').hidden};EM.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{emote(me,i);$('emo').hidden=true};$('emo').append(b)});
-$('mute').onclick=()=>{Snd.on=!Snd.on;$('mute').textContent='Son : '+(Snd.on?'oui':'non')};
+$('mute').onclick=()=>{Snd.on=!Snd.on;$('mute').classList.toggle('muet',!Snd.on);$('mute').setAttribute('aria-label',Snd.on?'Couper le son':'Remettre le son')};
 addEventListener('pointerdown',()=>Snd.init(),true);addEventListener('keydown',()=>Snd.init(),true);
 $('zoom').onclick=()=>{vue=(vue+1)%3;size()};
 // secours : si le téléphone n'envoie pas le clic après un appui, on le déclenche nous-mêmes
