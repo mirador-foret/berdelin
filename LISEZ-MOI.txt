@@ -1,4 +1,4 @@
-ÉCHAPPE À BERDELIN : mise en ligne (Cloudflare, l'offre gratuite suffit pour commencer)
+ÉCHAPPE À BERNOLIN : mise en ligne (Cloudflare, l'offre gratuite suffit pour commencer)
 
 Il faut un compte Cloudflare et Node.js sur un ordinateur. Dans ce dossier :
   1. npx wrangler@4 login
