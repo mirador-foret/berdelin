@@ -1,0 +1,14 @@
+ÉCHAPPE À BERDELIN : mise en ligne (Cloudflare, l'offre gratuite suffit pour commencer)
+
+Il faut un compte Cloudflare et Node.js sur un ordinateur. Dans ce dossier :
+  1. npx wrangler@4 login
+  2. npx wrangler@4 deploy                (donne l'adresse du jeu)
+  3. npx wrangler@4 secret put GARDIEN    (choisis un long mot de passe, garde-le pour toi)
+
+Sur ton téléphone : ouvre l'adresse > Jouer en ligne > Je suis le gardien du jeu > ton mot de passe.
+Le bouton « Mes joueurs » apparaît alors : le pseudo et le code de chacun, une case pour noter
+qui c'est, et les boutons pour accepter, refuser, bannir ou débannir.
+
+À savoir : l'accord est lié au téléphone et au navigateur. Si quelqu'un change de téléphone
+ou efface ses données, il repasse au portail et tu dois l'accepter à nouveau.
+Pour l'icône : menu du navigateur > Ajouter à l'écran d'accueil.

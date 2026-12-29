@@ -1,0 +1,1 @@
+{"name":"echappe-a-berdelin","private":true,"scripts":{"deploy":"wrangler deploy","dev":"wrangler dev"},"devDependencies":{"wrangler":"^4"}}
