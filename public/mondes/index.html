@@ -542,12 +542,12 @@ function enter(){const ph=S.ph;cur=S.n;fieldC={};$('end').hidden=true;
  if(!S.ids.includes(me.id)){lobby();return}
  if(ph=='vest'){me.rd=0;me.p=0;me.r=[0,0,0,0,0];me.sc=[0,0,0];show('vest');$('nm').value=me.n;$('rdy').disabled=false;$('rdy').textContent='Je suis prêt';Snd.mode=1;dressUI();return}
  if(ph=='climb'){show('hud');hudOnly();Snd.mode=4;Snd.play('bell');return}
- if(ph=='intro'){M=build(S.w,S.st,S.seed);alarmK=-1;splats=[];parts=[];lastTag=S.tag.join();me.rd=0;peur=0;ambT=3;for(const p of[me,...bots])place(p);show('card');card();Snd.mode=S.w?(ty()==3?0:[4,1,2,3,3,1,4,2,3,2][ty()]):[1,2,3,0][S.st];Snd.tr=[0,-3,2,4,-5,5,3,-2,1,-4][S.w];Snd.air=S.w%3;Snd.fast=0;return}
+ if(ph=='intro'){if(S.st==0)compte('jeu','m'+(S.w||0));M=build(S.w,S.st,S.seed);alarmK=-1;splats=[];parts=[];lastTag=S.tag.join();me.rd=0;peur=0;ambT=3;for(const p of[me,...bots])place(p);show('card');card();Snd.mode=S.w?(ty()==3?0:[4,1,2,3,3,1,4,2,3,2][ty()]):[1,2,3,0][S.st];Snd.tr=[0,-3,2,4,-5,5,3,-2,1,-4][S.w];Snd.air=S.w%3;Snd.fast=0;return}
  if(!M||M.w!=S.w||M.fl!=S.st||M.seed!=S.seed){M=build(S.w,S.st,S.seed);place(me)}
  if(ph=='play'){show('hud');$('emo').hidden=true;$('act').hidden=false;Snd.play('tag');if(S.st==1)toast(tg(me.id)?'Touche quelqu’un !':S.tag.length>1?'Fuis les surveillants !':'Fuis le surveillant !',!tg(me.id))}
  if(ph=='res'){show('card');$('n3').hidden=$('lot').hidden=$('ok').hidden=true;$('ct').textContent=S.st==1?'Fin du chat !':'Niveau terminé !';$('cd').textContent=S.st==1?'1 point toutes les 10 secondes de liberté, plus 1 par cadeau. Chaque point enlève 2 secondes au chrono final.':'Le chrono de chacun :';
   const L=all().map(p=>[p,p.r[S.st]]).sort((a,b)=>S.st==1?b[1]-a[1]:a[1]-b[1]);list($('cl'),L.map(([p,v])=>[p,S.st==1?v+' pt'+(v>1?'s':''):v>=LIM?'pas sorti':fmt(v)]));$('cl').hidden=false}
- if(ph=='end'){show('end');$('end').hidden=true;finD=viewT;Snd.mode=5;Snd.play('bell');bilan()}}
+ if(ph=='end'){show('end');$('end').hidden=true;finD=viewT;Snd.mode=5;Snd.play('bell');bilan();compte('f'+(S.w||0))}}
 const finT=()=>7.5+Math.min(9,Math.max(0,S.rank.length-2))*.4;
 function fin(){$('end').hidden=false;Snd.mode=6;Snd.play('win');const R=S.rank,P=new Map(all().map(p=>[p.id,p]));$('et').textContent=R[0]&&R[0][0]==me.id?'Tu gagnes le plus gros paquet !':(P.get(R[0]?.[0])?.n||'Un élève')+' gagne le plus gros paquet !';list($('el'),R.filter(r=>P.has(r[0])).map(r=>[P.get(r[0]),fmt(r[1])]));$('again').hidden=!host;$('rec').hidden=!recMsg;$('rec').textContent=recMsg;onglet(0);
  const A=[...P.values()],best=(f,min)=>{const L=A.map(p=>[p,f(p)]).filter(x=>x[1]!=null&&(min||x[1]>0)).sort((a,b)=>min?a[1]-b[1]:b[1]-a[1]);return L[0]},et=i=>p=>p.r[i]>0&&p.r[i]<LIM?p.r[i]:null,tro=[['Le plus rapide partout',best(brut,1),fmt],['Le roi du chat',best(p=>p.r[1]),v=>v+' pts'],...[0,2,3].map(i=>['Le plus rapide : '+MO().L[i].s,best(et(i),1),fmt]),['Le plus grand chambreur',best(p=>p.sc[0]),v=>v+' fois'],['Le roi des cadeaux',best(p=>p.sc[1]),v=>v+' cadeaux'],['Le plus grillé',best(p=>p.sc[2]),v=>v+' fois']];
@@ -556,6 +556,8 @@ const onglet=i=>{$('el').hidden=!!i;$('tr').hidden=!i;$('o0').classList.toggle('
 /* ---- records et classement de la semaine : temps brut des trois courses, sans bonus ---- */
 const brut=p=>[0,2,3].every(i=>p.r[i]>0&&p.r[i]<LIM)?Math.round((p.r[0]+p.r[2]+p.r[3])*10)/10:null;
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+// Compteur anonyme du site : « neuf » dit seulement que cet appareil n'avait pas encore été compté. L'appareil du gardien n'est pas compté.
+const compte=(...k)=>{if(!/(^localhost|\.workers\.dev)$/.test(location.hostname)||lire('berdelin-moi',0))return;const vus=lire('berdelin-vus',[]),neuf=k.filter(x=>!vus.includes(x));fetch('/api/compte',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k,neuf}),keepalive:true}).then(r=>{if(r.ok&&neuf.length)ecrire('berdelin-vus',[...new Set([...lire('berdelin-vus',[]),...neuf])])}).catch(()=>{})};
 const lundi=()=>{const d=new Date();d.setDate(d.getDate()-(d.getDay()+6)%7);return[d.getFullYear(),d.getMonth()+1,d.getDate()].join('-')};
 const mieux=(a,b)=>a==null?b:b==null?a:Math.min(a,b);
 let recMsg='',records=lire('berdelin-records',{}),record=null,semaine=[];if(records[0]==null){const v=lire('berdelin-record',null);if(v!=null)records[0]=v}finis=lire('berdelin-finis',[]).filter(i=>i>=0&&i<10);
@@ -915,5 +917,5 @@ const KD={ArrowDown:0,ArrowUp:1,ArrowLeft:2,ArrowRight:3,s:0,z:1,w:1,q:2,a:2,d:3
 addEventListener('keydown',e=>{if(typing(e))return;const d=KD[e.key];if(d!=null){e.preventDefault();input.keys=input.keys.filter(k=>k!=d);input.keys.push(d);setD(d)}else if(e.key==' '&&!$('hud').hidden){e.preventDefault();banana(me)}else if('1234'.includes(e.key)&&!$('hud').hidden)emote(me,e.key-1)});
 addEventListener('keyup',e=>{const d=KD[e.key];if(d!=null){input.keys=input.keys.filter(k=>k!=d);setD(input.keys.at(-1)??-1)}});addEventListener('blur',()=>{input.keys=[];setD(-1)});addEventListener('contextmenu',e=>{if(!typing(e))e.preventDefault()});
 if(window.claude)claude.use('ui').catch(()=>{});
-Snd.mode=6;show('title');onTop();onGate();Net.connect();requestAnimationFrame(tick);
+compte('visite');Snd.mode=6;show('title');onTop();onGate();Net.connect();requestAnimationFrame(tick);
 </script></body></html>
